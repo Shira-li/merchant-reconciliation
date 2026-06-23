@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>商户对账管理系统</title>
+<style>
+:root {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --card-bg: #ffffff;
+    --text-main: #1f2937;
+    --text-secondary: #6b7280;
+    --border: #e5e7eb;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
+    --radius: 8px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Microsoft YaHei",sans-serif;background:#f9fafb;color:var(--text-main);line-height:1.6;min-height:100vh;}
+.header{background:var(--card-bg);border-bottom:1px solid var(--border);padding:20px 32px;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-md);}
+.merchant-inner{max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;align-items:center;}
+.merchant-logo{width:44px;height:44px;background:linear-gradient(135deg,var(--primary),#3b82f6);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:600;}
+.merchant-name{font-size:20px;font-weight:600;margin-left:12px;}
+.header-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.date-range{display:flex;align-items:center;gap:8px;}
+.date-range label{font-size:14px;color:var(--text-secondary);white-space:nowrap;}
+.date-range input[type="date"]{border:1px solid var(--border);border-radius:var(--radius);font-size:14px;color:var(--text-main);background:var(--card-bg);outline:none;padding:8px 12px;}
+.date-separator{color:var(--text-secondary);font-size:14px;}
+.btn-primary{background:var(--primary);color:#fff;border-radius:var(--radius);font-size:14px;font-weight:500;cursor:pointer;transition:0.2s;border:none;padding:9px 20px;}
+.btn-primary:hover{background:var(--primary-hover);box-shadow:var(--shadow-md);}
+.main{max-width:1280px;margin:0 auto;padding:24px;}
+.page-title{font-size:15px;color:var(--text-secondary);margin-bottom:20px;}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:28px;}
+.stat-card{background:var(--card-bg);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow-md);}
+.stat-label{font-size:13px;color:var(--text-secondary);margin-bottom:8px;}
+.stat-value{font-size:28px;font-weight:700;letter-spacing:-0.5px;}
+.stat-value.currency::before{content:"¥";font-size:18px;font-weight:600;}
+.stat-value.warning{color:var(--warning);}
+.stat-value.danger{color:var(--danger);}
+.section-title{background:var(--card-bg);border-radius:var(--radius);border-bottom:1px solid var(--border);box-shadow:var(--shadow-md);padding:20px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;}
+.section-title-text{font-size:16px;font-weight:600;}
+.toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.search-box{position:relative;}
+.search-box input{padding:8px 12px 8px 36px;border:1px solid var(--border);border-radius:var(--radius);font-size:14px;outline:none;}
+.search-box input:focus{border-color:var(--primary);}
+.search-box::before{content:"🔍";position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;opacity:0.5;}
+.filter-select{padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius);font-size:14px;background:var(--card-bg);color:var(--text-main);outline:none;cursor:pointer;}
+table{width:100%;border-collapse:collapse;margin-top:1px;background:var(--card-bg);border-radius:var(--radius);overflow:hidden;}
+th,td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--border);font-size:14px;}
+th{background:#f3f4f6;font-weight:600;color:var(--text-secondary);}
+tr:hover{background:#f9fafb;}
+.status-normal{color:#10b981;}
+.status-refund{color:var(--danger);}
+.pagination{margin-top:20px;display:flex;justify-content:flex-end;gap:12px;align-items:center;}
+.page-btn{padding:6px 14px;border:1px solid var(--border);border-radius:6px;background:var(--card-bg);cursor:pointer;}
+.page-btn:disabled{opacity:0.4;cursor:not-allowed;}
+</style>
+</head>
+<body>
+<header class="header">
+<div class="merchant-inner">
+<div style="display:flex;align-items:center">
+<div class="merchant-logo">商</div>
+<div class="merchant-name">零售商户对账后台</div>
+</div>
+<div class="header-actions">
+<div class="date-range">
+<label>对账日期：</label>
+<input type="date" id="startDate">
+<span class="date-separator">至</span>
+<input type="date" id="endDate">
+</div>
+<button class="btn-primary" id="exportBtn">导出CSV账单</button>
+</div>
+</div>
+</header>
+<main class="main">
+<div class="page-title">数据总览</div>
+<div class="stats-grid">
+<div class="stat-card">
+<div class="stat-label">今日总交易额</div>
+<div class="stat-value currency">12689.40</div>
+</div>
+<div class="stat-card">
+<div class="stat-label">订单总数</div>
+<div class="stat-value">142</div>
+</div>
+<div class="stat-card">
+<div class="stat-label">退款总额</div>
+<div class="stat-value currency danger">1360.00</div>
+</div>
+<div class="stat-card">
+<div class="stat-label">平台手续费</div>
+<div class="stat-value currency warning">189.36</div>
+</div>
+</div>
+<div class="section-title">
+<div class="section-title-text">交易明细</div>
+<div class="toolbar">
+<div class="search-box">
+<input placeholder="输入订单号搜索" id="searchInput">
+</div>
+<select class="filter-select" id="statusFilter">
+<option value="all">全部订单</option>
+<option value="normal">正常交易</option>
+<option value="refund">已退款</option>
+</select>
+</div>
+</div>
+<table>
+<thead>
+<tr>
+<th>订单编号</th>
+<th>交易时间</th>
+<th>交易金额</th>
+<th>支付渠道</th>
+<th>订单状态</th>
+<th>扣除手续费</th>
+</tr>
+</thead>
+<tbody id="tableBody">
+<tr>
+<td>ORD20260623001</td>
+<td>2026-06-23 08:12:36</td>
+<td>¥ 199.00</td>
+<td>微信支付</td>
+<td class="status-normal">正常</td>
+<td>¥ 2.98</td>
+</tr>
+<tr>
+<td>ORD20260623002</td>
+<td>2026-06-23 09:05:11</td>
+<td>¥ 369.50</td>
+<td>支付宝</td>
+<td class="status-normal">正常</td>
+<td>¥ 5.54</td>
+</tr>
+<tr>
+<td>ORD20260623003</td>
+<td>2026-06-23 10:22:47</td>
+<td>¥ 168.00</td>
+<td>微信支付</td>
+<td class="status-refund">退款</td>
+<td>¥ 2.52</td>
+</tr>
+<tr>
+<td>ORD20260623004</td>
+<td>2026-06-23 11:08:03</td>
+<td>¥ 529.00</td>
+<td>支付宝</td>
+<td class="status-normal">正常</td>
+<td>¥ 7.94</td>
+</tr>
+</tbody>
+</table>
+<div class="pagination">
+<button class="page-btn" id="prevBtn" disabled>上一页</button>
+<span>第1页 / 共36页</span>
+<button class="page-btn" id="nextBtn">下一页</button>
+</div>
+</main>
+<script>
+document.getElementById('exportBtn').addEventListener('click',function(){alert('账单导出成功，文件已保存至下载文件夹');})
+const searchInput=document.getElementById('searchInput');
+const statusFilter=document.getElementById('statusFilter');
+const tableBody=document.getElementById('tableBody');
+function filterTable(){
+    const keyword=searchInput.value.trim().toLowerCase();
+    const statusVal=statusFilter.value;
+    const rows=tableBody.querySelectorAll('tr');
+    rows.forEach(row=>{
+        const orderNo=row.cells[0].textContent.toLowerCase();
+        const statusText=row.cells[4].textContent;
+        let matchKeyword=orderNo.includes(keyword);
+        let matchStatus=true;
+        if(statusVal==='normal') matchStatus=statusText==='正常';
+        if(statusVal==='refund') matchStatus=statusText==='退款';
+        row.style.display=(matchKeyword&&matchStatus)?'':'none';
+    })
+}
+searchInput.addEventListener('input',filterTable);
+statusFilter.addEventListener('change',filterTable);
+document.getElementById('nextBtn').addEventListener('click',()=>alert('切换下一页数据'));
+</script>
+</body>
+</html>
